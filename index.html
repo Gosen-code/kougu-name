@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>機械設備 工具辞典</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      background: #f4f6f8;
+      color: #222;
+      padding: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 20px; margin-bottom: 12px; text-align: center; }
+    #search {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+    .tool-item {
+      background: #fff;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      cursor: pointer;
+    }
+    .tool-name { font-size: 17px; font-weight: bold; }
+    .tool-alias { font-size: 13px; color: #666; margin-top: 4px; }
+    .detail {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #eee;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .tool-item.open .detail { display: block; }
+    .ng-box {
+      margin-top: 10px;
+      padding: 10px;
+      background: #fff0f0;
+      border-left: 4px solid #d93025;
+      color: #a50e0e;
+      border-radius: 4px;
+    }
+    .empty { text-align: center; color: #888; margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <h1>機械設備 工具辞典</h1>
+  <input type="text" id="search" placeholder="工具名やあだ名で検索（例：カラス）">
+  <div id="list"></div>
+
+  <script>
+    const tools = [
+      {
+        name: "ウォーターポンププライヤー",
+        alias: "カラス、アンギラ、ポンプラ",
+        desc: "くちばしが斜めになっていて、噛み合わせ幅を段階的に調整できる掴み工具。",
+        ng: "六角ナットの角を舐めやすいので、本締めには使わない。"
+      },
+      {
+        name: "モンキーレンチ",
+        alias: "モンキー",
+        desc: "ネジを回して口幅を変えられるレンチ。いろいろなサイズのボルト・ナットに使える。",
+        ng: "可動するアゴ側に力をかける「逆回し」は破損・滑りの原因。"
+      },
+      {
+        name: "パイプレンチ",
+        alias: "パイレン",
+        desc: "ギザギザの歯で丸い配管をしっかり噛んで回す専用工具。",
+        ng: "メッキ管や樹脂管に使うと傷だらけになるので使わない。"
+      },
+      {
+        name: "パイプカッター",
+        alias: "チューブカッター",
+        desc: "丸刃を管に当ててクルクル回しながら切断する工具。",
+        ng: "刃を一度に強く締め込むと管が潰れたり刃が欠ける。"
+      },
+      {
+        name: "トルクレンチ",
+        alias: "トルク",
+        desc: "指定した強さ（トルク）に達すると音や感触で知らせてくれる締め付け工具。",
+        ng: "使い終わったあとに設定値を戻さないと、バネが伸びて精度が狂う。"
+      },
+      {
+        name: "バイスプライヤー",
+        alias: "ロッキングプライヤー、バイス",
+        desc: "レバーを握って強力に固定できる万力型の掴み工具。",
+        ng: "締め付けが強すぎて配管やボルトを潰したり変形させたりしやすい。"
+      },
+      {
+        name: "モーターレンチ",
+        alias: "モータレン、薄型モンキー",
+        desc: "口幅が広く薄い可変レンチ。ナットや継手周りの作業に使う。",
+        ng: "パイプレンチの代わりにして無理な力やこじりをかけない。"
+      },
+      {
+        name: "ラチェットレンチ",
+        alias: "ラチェ、コマ回し",
+        desc: "振り幅が小さくてもソケットを連続で回せるハンドル工具。",
+        ng: "固着したボルトの緩め始めや本締めを無理に行うと内部ギアが破損する。"
+      },
+      {
+        name: "シノ付きめがねレンチ",
+        alias: "シノ、鳶レンチ",
+        desc: "片側がめがねレンチ、反対側が穴合わせ用のテーパー棒になった工具。",
+        ng: "ハンマーで叩き込む用途や指定外の延長パイプ使用は折損の原因。"
+      },
+      {
+        name: "リーマ（面取り）",
+        alias: "面取り、バリ取り",
+        desc: "切断後の配管の内径・外径のバリや角を取る工具。",
+        ng: "バリを残したまま接続するとパッキン傷みや流量低下・詰まりにつながる。"
+      },
+      {
+        name: "ステップドリル",
+        alias: "タケノコ、タケノコドリル",
+        desc: "1本で段階的に穴径を広げられる円錐形のドリル。",
+        ng: "薄板で貫通時の引っ掛かりや発熱に注意し、無理な押し込みをしない。"
+      },
+      {
+        name: "ホールソー",
+        alias: "ホルソー",
+        desc: "円筒形の刃で大きな丸穴を開ける工具。",
+        ng: "センタードリルの芯ブレや切削油不足のまま使うと刃欠け・焼き付きが起きる。"
+      },
+      {
+        name: "フレアリングツール",
+        alias: "フレア、フレア工具",
+        desc: "銅管などの先端をラッパ状に広げて継手接続できるようにする工具。",
+        ng: "管の出し代ミスやバリ残りのまま加工するとフレア割れやガス漏れの原因になる。"
+      },
+      {
+        name: "チューブベンダー",
+        alias: "ベンダー、曲げ器",
+        desc: "配管を潰さずに角度をつけて曲げるための工具。",
+        ng: "最小曲げ半径を超えたり無理に力をかけたりすると折れやシワが出る。"
+      },
+      {
+        name: "検電器・テスター",
+        alias: "検電、テスター、DMM",
+        desc: "通電の有無や電圧・導通を確認する計測工具。",
+        ng: "レンジ設定ミスや被覆破れ・プローブ接触不良のまま使うと感電や短絡の危険がある。"
+      }
+    ];
+
+    const listEl = document.getElementById("list");
+    const searchEl = document.getElementById("search");
+
+    function render(keyword = "") {
+      const q = keyword.trim().toLowerCase();
+      const filtered = tools.filter(t =>
+        t.name.toLowerCase().includes(q) || t.alias.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty">見つかりませんでした</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(t => `
+        <div class="tool-item" onclick="this.classList.toggle('open')">
+          <div class="tool-name">${t.name}</div>
+          <div class="tool-alias">別名：${t.alias}</div>
+          <div class="detail">
+            <div><strong>説明：</strong>${t.desc}</div>
+            <div class="ng-box"><strong>NG例：</strong>${t.ng}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    searchEl.addEventListener("input", e => render(e.target.value));
+    render();
+  </script>
+</body>
+</html>
